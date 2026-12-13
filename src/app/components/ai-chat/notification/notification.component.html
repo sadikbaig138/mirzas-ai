@@ -1,0 +1,36 @@
+<div
+  class="notification-wrapper"
+  *ngIf="visible"
+  [ngClass]="type">
+
+  <div class="notification-icon">
+    {{ icon }}
+  </div>
+
+  <div class="notification-content">
+
+    <div class="notification-title">
+      {{ title }}
+    </div>
+
+    <div class="notification-message">
+      {{ message }}
+    </div>
+
+  </div>
+
+  <button
+    type="button"
+    class="notification-close"
+    aria-label="Close notification"
+    (click)="close()">
+    &times;
+  </button>
+
+  <div
+    class="notification-progress"
+    *ngIf="duration > 0"
+    [style.animation-duration.ms]="duration">
+  </div>
+
+</div>

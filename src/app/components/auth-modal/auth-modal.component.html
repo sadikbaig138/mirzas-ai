@@ -1,0 +1,288 @@
+<app-notification
+  [visible]="notificationVisible"
+  [type]="notificationType"
+  [title]="notificationTitle"
+  [message]="notificationMessage"
+  [duration]="3500"
+  (closed)="closeNotification()">
+</app-notification>
+
+<div class="auth-overlay" (click)="closeModal()">
+  <div class="auth-modal" (click)="$event.stopPropagation()">
+
+    <!-- Close -->
+    <button class="close-btn" type="button" (click)="closeModal()">
+      &times;
+    </button>
+
+    <!-- Brand -->
+    <div class="auth-brand">
+      <div class="brand-code">&lt;/&gt;</div>
+      <div>
+        <h2>&lt;Mirza's-Ai&gt;</h2>
+        <span>INTELLIGENT CODING ASSISTANT</span>
+      </div>
+    </div>
+
+    <!-- Heading -->
+    <div class="auth-heading">
+      <h3>
+        {{ mode === 'login' ? 'Welcome Back' : 'Create Your Account' }}
+      </h3>
+      <p>
+        {{
+          mode === 'login'
+            ? 'Sign in to continue your AI conversations'
+            : 'Join Mirza’s-Ai and explore intelligent coding'
+        }}
+      </p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="auth-tabs">
+      <button type="button"
+        [class.active]="mode === 'login'"
+        (click)="switchMode('login')">
+        Sign In
+      </button>
+
+      <button type="button"
+        [class.active]="mode === 'register'"
+        (click)="switchMode('register')">
+        Create Account
+      </button>
+    </div>
+
+    <!-- Alerts -->
+    <div class="alert error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <div class="alert success" *ngIf="successMessage">
+      {{ successMessage }}
+    </div>
+
+    <!-- LOGIN -->
+    <form *ngIf="mode === 'login'"
+      (ngSubmit)="login()"
+      #loginForm="ngForm">
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email"
+          name="loginEmail"
+          [(ngModel)]="loginData.email"
+          placeholder="Enter your email"
+          required email>
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+
+        <div class="password-wrapper">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            name="loginPassword"
+            [(ngModel)]="loginData.password"
+            placeholder="Enter your password"
+            required>
+
+          <button type="button" class="password-toggle"
+            (click)="togglePassword()">
+            {{ showPassword ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="forgot-password">
+        <a href="#" (click)="$event.preventDefault()">
+          Forgot password?
+        </a>
+      </div>
+
+      <button class="submit-btn"
+        type="submit"
+        [disabled]="isLoading || loginForm.invalid">
+
+        {{ isLoading ? 'Signing in...' : 'Sign In' }}
+      </button>
+    </form>
+
+    <!-- REGISTRATION -->
+    <form *ngIf="mode === 'register'"
+      (ngSubmit)="sendOtp()"
+      #registerForm="ngForm">
+
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text"
+          name="fullName"
+          [(ngModel)]="registerData.name"
+          placeholder="Enter your full name"
+          required
+          [disabled]="otpSent">
+      </div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email"
+          name="registerEmail"
+          [(ngModel)]="registerData.email"
+          placeholder="Enter your email address"
+          required email
+          [disabled]="otpSent">
+      </div>
+
+      <div class="form-group">
+        <label>Gender</label>
+        <select name="gender"
+          [(ngModel)]="registerData.gender"
+          required
+          [disabled]="otpSent">
+          <option value="" disabled>Select gender</option>
+          <option value="MALE">Male</option>
+          <option value="FEMALE">Female</option>
+          <option value="OTHER">Other</option>
+          <option value="PREFER_NOT_TO_SAY">Prefer not to say</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+
+        <div class="password-wrapper">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            name="registerPassword"
+            [(ngModel)]="registerData.password"
+            placeholder="Minimum 8 characters"
+            required minlength="8"
+            [disabled]="otpSent">
+
+          <button type="button"
+            class="password-toggle"
+            (click)="togglePassword()">
+            {{ showPassword ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <input type="password"
+          name="confirmPassword"
+          [(ngModel)]="registerData.confirmPassword"
+          placeholder="Confirm your password"
+          required
+          [disabled]="otpSent">
+      </div>
+
+      <!-- SEND OTP -->
+      <button *ngIf="!otpSent"
+        class="submit-btn"
+        type="submit"
+        [disabled]="isLoading || registerForm.invalid">
+
+        {{ isLoading ? 'Sending OTP...' : 'Create Account & Send OTP' }}
+      </button>
+
+      <!-- OTP SECTION -->
+      <div class="otp-section" *ngIf="otpSent">
+
+        <div class="otp-heading">
+          <div class="otp-icon">✉</div>
+          <h4>Verify Your Email</h4>
+          <p>
+            We've sent a verification code to
+            <strong>{{ registerData.email }}</strong>
+          </p>
+        </div>
+
+        <div class="form-group">
+          <label>Enter 6-Digit OTP</label>
+
+          <input
+            type="text"
+            name="otp"
+            [(ngModel)]="otp"
+            placeholder="• • • • • •"
+            maxlength="6"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            (ngModelChange)="onOtpChange($event)"
+            class="otp-input"
+            >
+        </div>
+
+        <div class="otp-timer">
+          <span *ngIf="remainingSeconds > 0">
+            OTP expires in
+            <strong>{{ formattedTime }}</strong>
+          </span>
+
+          <span *ngIf="remainingSeconds === 0" class="expired">
+            OTP expired. Request a new OTP.
+          </span>
+        </div>
+
+        <button type="button"
+          class="submit-btn verify-btn"
+          (click)="verifyOtp()"
+          [disabled]="isLoading || otp.length !== 6 || remainingSeconds === 0">
+
+          {{ isLoading ? 'Verifying...' : 'Verify OTP & Create Account' }}
+        </button>
+
+        <button type="button"
+          class="resend-btn"
+          (click)="sendOtp(true)"
+          [disabled]="isLoading || remainingSeconds > 0">
+
+          Resend OTP
+        </button>
+
+        <button type="button"
+          class="edit-email-btn"
+          (click)="resetOtp()"
+          [disabled]="isLoading">
+          Change registration details
+        </button>
+      </div>
+
+    </form>
+
+    <!-- Divider -->
+    <div class="divider">
+      <span>OR CONTINUE WITH</span>
+    </div>
+
+    <!-- Google -->
+    <button class="google-btn"
+      type="button"
+      [disabled]="isLoading"
+      (click)="googleLogin()">
+
+      <span class="google-icon">G</span>
+      Continue with Google
+    </button>
+
+    <!-- Footer -->
+    <div class="auth-footer">
+      <p>
+        {{
+          mode === 'login'
+            ? "Don't have an account?"
+            : 'Already have an account?'
+        }}
+
+        <a href="#"
+          (click)="$event.preventDefault();
+          switchMode(mode === 'login' ? 'register' : 'login')">
+
+          {{ mode === 'login' ? 'Create Account' : 'Sign In' }}
+        </a>
+      </p>
+    </div>
+
+  </div>
+</div>

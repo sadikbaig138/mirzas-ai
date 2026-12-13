@@ -1,0 +1,138 @@
+.notification-wrapper {
+  position: fixed;
+  top: 25px;
+  right: 25px;
+  z-index: 100000;
+
+  width: min(390px, calc(100vw - 32px));
+  min-height: 75px;
+
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  padding: 15px 16px;
+
+  border: 1px solid;
+  border-radius: 12px;
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+
+  animation: notification-enter 0.35s ease-out;
+  overflow: hidden;
+}
+
+.notification-wrapper.success {
+  background: rgba(6, 45, 39, 0.94);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+}
+
+.notification-wrapper.error {
+  background: rgba(58, 19, 29, 0.95);
+  border-color: rgba(251, 113, 133, 0.5);
+  color: #fda4af;
+}
+
+.notification-wrapper.info {
+  background: rgba(13, 36, 62, 0.95);
+  border-color: rgba(96, 165, 250, 0.5);
+  color: #93c5fd;
+}
+
+.notification-icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid currentColor;
+  border-radius: 50%;
+
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.notification-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.notification-message {
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+.notification-close {
+  align-self: flex-start;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 22px;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.notification-close:hover {
+  opacity: 1;
+}
+
+.notification-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  background: currentColor;
+  transform-origin: left;
+  animation: progress-shrink linear forwards;
+}
+
+@keyframes notification-enter {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes progress-shrink {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .notification-wrapper {
+    top: 12px;
+    right: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification-wrapper,
+  .notification-progress {
+    animation: none;
+  }
+}
