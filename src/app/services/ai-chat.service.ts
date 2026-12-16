@@ -19,7 +19,7 @@ export interface ChatRequest {
 
 @Injectable({ providedIn: 'root' })
 export class AiChatService {
-  private readonly apiUrl = 'https://mirzas-ai-rag-chat-model.onrender.com';
+  private readonly apiUrl = 'https://mirzas-ai-rag-chat-model.onrender.com/';
 
   constructor(private readonly http: HttpClient) {}
 
