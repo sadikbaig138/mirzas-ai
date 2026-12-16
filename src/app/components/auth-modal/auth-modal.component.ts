@@ -54,10 +54,10 @@ export class AuthModalComponent implements OnInit, OnDestroy {
   private timerSubscription?: Subscription;
   private verificationToken = '';
 
-  private readonly apiUrl = 'http://localhost:8080/auth';
+  private readonly apiUrl = 'https://mirzas-ai-rag-chat-model.onrender.com/auth';
 
   // Change this URL if your notification service uses another port.
-  private readonly otpApiUrl = 'http://localhost:8081/api/otp';
+  private readonly otpApiUrl = 'https://mirzas-ai-rag-chat-model.onrender.com/api/otp';
 
   loginData = {
     email: '',
@@ -173,7 +173,11 @@ export class AuthModalComponent implements OnInit, OnDestroy {
 
   // ---------------- SEND OTP ----------------
 
-  sendOtp(isResend = false): void {
+  sendOtp(isResend = false):void{
+    this.createAccount();
+  }
+
+  sendOtp1(isResend = false): void {
 
     this.errorMessage = '';
     this.successMessage = '';
@@ -220,15 +224,22 @@ export class AuthModalComponent implements OnInit, OnDestroy {
           //return;
         //}
 
+        if(response.success === false){
+          this.isLoading = false;
+         // this.errorMessage = response.message || 'Unable to send OTP.';
+          this.showNotification('error',response.message,'Please try again.'); 
+         return;
+        }
+
         this.otpSent = true;
         this.otp = '';
         this.verificationToken = '';
 
         this.startTimer();
 
-        this.successMessage = isResend
-          ? 'A new OTP has been sent to your email.'
-          : 'OTP sent successfully. Please check your email.';
+       // this.successMessage = isResend
+         // ? 'A new OTP has been sent to your email.'
+         // : 'OTP sent successfully. Please check your email.';
       },
       error: (error) => {
         this.isLoading = false;
@@ -314,33 +325,32 @@ export class AuthModalComponent implements OnInit, OnDestroy {
       next: (response) => {
         console.log('verify response:', response);
 
-        if (response.success === false ||
-            response.verified === false) {
-
+        if (response.success === false) {
           this.isLoading = false;
-          this.errorMessage = response.message || 'Invalid OTP.';
+//          this.errorMessage = response.message || 'Invalid OTP.';
+          this.showNotification('error',response.message,'Please try again.');
           return;
         }
 
-        // The backend must return a short-lived,
-        // single-use verification token.
-        if (!response.verificationToken) {
+        //this.verificationToken = response.verificationToken;
+        if(response.success === true){
           this.isLoading = false;
-          this.errorMessage =
-            'OTP verification succeeded, but the server did not return a verification token.';
-          return;
-        }
-
-        this.verificationToken = response.verificationToken;
+          this.successMessage = 'Email verified successfully!';
+          this.showNotification('success','User Creation successfully',response.message);
+          this.mode='login'
+          //this.createAccount();
+        } 
 
         this.stopTimer();
-
         this.successMessage = 'Email verified successfully!';
-
-        this.createAccount();
+        //this.createAccount();
 
       },
       error: (error) => {
+        this.showNotification(
+      'error',
+      error.message,
+      'Please try again.');
         this.isLoading = false;
         this.errorMessage =
           error.error?.message || 'OTP verification failed.';

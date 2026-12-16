@@ -11,15 +11,21 @@ export interface ChatResponse {
   answer: string;
 }
 
+export interface ChatRequest {
+  chat: string;
+  userId: string;
+  conversationId: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AiChatService {
-  private readonly apiUrl = 'http://localhost:8080/chatApi/prompt';
+  private readonly apiUrl = 'https://mirzas-ai-rag-chat-model.onrender.com';
 
   constructor(private readonly http: HttpClient) {}
 
   sendMessageWithTrial(message: string) {
   return this.http.get(
-    'http://localhost:8080/chatApi/chatWithMirzaTrial',
+    this.apiUrl+'chatApi/chatWithMirzaTrial',
     {
       params: {
         chat: message
@@ -29,9 +35,19 @@ export class AiChatService {
   );
 }
 
+sendMessageWithPost(message: any): Observable<string> {
+  return this.http.post(
+    this.apiUrl+'chatApi/promptWithChat',
+    message,
+    {
+      responseType: 'text'
+    }
+  );
+}
+
 getLastChatByUserId(userId: string):Observable<ChatHistory[]> {
   return this.http.get<ChatHistory[]>(
-    'http://localhost:8080/chatApi/getAllChatByUserId',
+    this.apiUrl+'/chatApi/getAllChatByUserId',
     {
       params: {
         userId: userId
@@ -57,7 +73,7 @@ async sendMessagePost(
   }
 
   const response = await fetch(
-    'http://localhost:8080/chatApi/promptWithChat',
+    this.apiUrl+'/chatApi/promptWithChat',
     {
       method: 'POST',
       headers,

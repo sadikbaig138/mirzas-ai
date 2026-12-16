@@ -43,7 +43,7 @@ export class AiChatComponent {
     // Simulate initialization delay
     setTimeout(() => {
       this.isInitializing = false;
-    }, 5000); // Adjust the delay as needed
+    }, 3000); // Adjust the delay as needed
   }
 
   constructor(private readonly aiService: AiChatService) {
@@ -146,7 +146,7 @@ onAuthenticated(response: any): void {
 
   sendMessage():Promise<void>{
       if(this.userObj!=null)
-        return this.sendMessageByUI();
+        return this.sendMessageWithPost();
       else
         return this.sendMessageWithTrial();
   }
@@ -176,7 +176,7 @@ onAuthenticated(response: any): void {
       messageObj,
       (chunk: string) => {
         // Append each incoming chunk
-        responseContent = responseContent + " "+chunk;
+        responseContent = responseContent +chunk;
 
         // Refresh Angular UI
         //this.messages = [...this.messages];
@@ -308,6 +308,53 @@ sendMessageWithTrial(): any {
     this.loading = true;
 
     this.aiService.sendMessageWithTrial(question).subscribe({
+      next: response => {
+        console.log('Received response:', response);
+        this.messages.push({
+          id: Date.now() + 1,
+          role: 'assistant',
+          content: this.convertMarkdown(response ?? 'The AI returned an empty response.'),
+          timestamp: new Date()
+        });
+        this.saveChat();
+        this.loading = false;
+        this.scrollToBottom();
+      },
+      error: () => {
+        this.messages.push({
+          id: Date.now() + 2,
+          role: 'assistant',
+          content: 'Unable to reach the AI service. Check that your Spring Boot backend is running and try again.',
+          timestamp: new Date(),
+          error: true
+        });
+        this.loading = false;
+        this.saveChat();
+        this.scrollToBottom();
+      }
+    });
+    this.scrollToBottom();
+  }
+
+
+  sendMessageWithPost(): any {
+    const question = this.prompt.trim();
+    if (!question || this.loading) return;
+
+    this.messages.push({
+      id: Date.now(),
+      role: 'user',
+      content: question,
+      timestamp: new Date()
+    });
+    this.prompt = '';
+    this.loading = true;
+
+    const messageObj = {
+      content: question,
+      userId: this.userObj?.userId
+    }
+    this.aiService.sendMessageWithPost(messageObj).subscribe({
       next: response => {
         console.log('Received response:', response);
         this.messages.push({
