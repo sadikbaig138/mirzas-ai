@@ -378,6 +378,7 @@ export class AuthModalComponent implements OnInit, OnDestroy {
       next: (response) => {
 
         this.isLoading = false;
+        this.showNotification('success','User Creation successfully',response.message);
 
         if (response.success === false) {
           this.errorMessage =

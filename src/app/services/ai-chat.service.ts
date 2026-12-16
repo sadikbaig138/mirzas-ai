@@ -47,7 +47,7 @@ sendMessageWithPost(message: any): Observable<string> {
 
 getLastChatByUserId(userId: string):Observable<ChatHistory[]> {
   return this.http.get<ChatHistory[]>(
-    this.apiUrl+'/chatApi/getAllChatByUserId',
+    this.apiUrl+'chatApi/getAllChatByUserId',
     {
       params: {
         userId: userId
@@ -73,7 +73,7 @@ async sendMessagePost(
   }
 
   const response = await fetch(
-    this.apiUrl+'/chatApi/promptWithChat',
+    this.apiUrl+'chatApi/promptWithChat',
     {
       method: 'POST',
       headers,
