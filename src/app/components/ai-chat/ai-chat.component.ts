@@ -151,6 +151,7 @@ onAuthenticated(response: any): void {
         return this.sendMessageWithTrial();
   }
 
+  /** 
   async sendMessageByUI(): Promise<void> {
     const question = this.prompt.trim();
     if (!question || this.loading) return;
@@ -225,9 +226,9 @@ onAuthenticated(response: any): void {
         this.saveChat();
         this.scrollToBottom();
       }
-    });*/
+    });
     this.scrollToBottom();
-  }
+  }*/
 
   deleteChat(id: number, event: MouseEvent): void {
     event.stopPropagation();
