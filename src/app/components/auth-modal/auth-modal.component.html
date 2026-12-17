@@ -100,6 +100,12 @@
         </a>
       </div>
 
+       <div class="loading-dots" *ngIf="isLoading">
+          <span></span>
+          <span></span>
+          <span></span>
+    </div>
+
       <button class="submit-btn"
         type="submit"
         [disabled]="isLoading || loginForm.invalid">
@@ -108,6 +114,7 @@
       </button>
     </form>
 
+   
     <!-- REGISTRATION -->
     <form *ngIf="mode === 'register'"
       (ngSubmit)="sendOtp()"
@@ -183,7 +190,7 @@
         type="submit"
         [disabled]="isLoading || registerForm.invalid">
 
-        {{ isLoading ? 'Sending OTP...' : 'Create Account' }}
+        {{ isLoading ? 'Creating...' : 'Create Account' }}
       </button>
 
       <!-- OTP SECTION -->

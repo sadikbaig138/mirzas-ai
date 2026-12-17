@@ -361,7 +361,7 @@ export class AuthModalComponent implements OnInit, OnDestroy {
   // ---------------- CREATE ACCOUNT ----------------
 
   private createAccount(): void {
-
+    this.isLoading=true;
     const payload = {
       name: this.registerData.name.trim(),
       email: this.registerData.email,
@@ -378,21 +378,22 @@ export class AuthModalComponent implements OnInit, OnDestroy {
       next: (response) => {
 
         this.isLoading = false;
-        this.showNotification('success','User Creation successfully',response.message);
 
         if (response.success === false) {
-          this.errorMessage =
-            response.message || 'Account creation failed.';
+          this.showNotification('error',response.message,"");
           return;
         }
 
-        this.successMessage = 'Account created successfully!';
+        if(response.success===true){
+          this.showNotification('success','User Creation Successfully',response.message);
+        }
+
+        //this.successMessage = 'Account created successfully!';
 
         // Registration completed successfully.
         // Close the modal only after backend confirmation.
         this.authenticated.emit(response);
         this.closeModal();
-
       },
 
       error: (error) => {
