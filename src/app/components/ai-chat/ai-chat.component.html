@@ -22,6 +22,7 @@
   <div class="background-container" aria-hidden="true"></div>
 
   <video
+    *ngIf="selectedTheme !== 'thor' && selectedTheme !== 'spiderman'"
     #bgVideo
     class="background-video"
     autoplay
@@ -35,8 +36,9 @@
 
   <div class="background-overlay" aria-hidden="true"></div>
 
-  <!-- THREE.JS BACKGROUND -->
-  <app-ai-backgroundForNeural *ngIf="selectedTheme=='neural'"
+  <!-- THREE.JS BACKGROUNDS -->
+  <app-ai-backgroundForNeural
+    *ngIf="selectedTheme === 'neural'"
     class="global-ai-background"
     aria-hidden="true">
   </app-ai-backgroundForNeural>
@@ -147,7 +149,7 @@
       </button>
     </div>
 
-    <!-- PROFILE MENU -->
+    <!-- 3-DOT MENU: PROFILE & LOGOUT ONLY -->
     <div
       class="profile-dropdown"
       *ngIf="showProfileMenu && userObj && !isSidebarCollapsed">
@@ -157,67 +159,10 @@
       </div>
 
       <button type="button" (click)="openProfile()">
-        <span>👤</span> My Profile
+        <span>👤</span> Profile
       </button>
 
-      <!-- THEME SELECTOR -->
-      <div class="theme-section">
-        <div class="theme-heading">
-          <strong>Appearance</strong>
-          <small>Choose your universe</small>
-        </div>
-
-        <label class="theme-option">
-          <input
-            type="radio"
-            name="appTheme"
-            value="thor"
-            [(ngModel)]="selectedTheme"
-            (change)="onThemeChange('thor')">
-          <span class="theme-icon">⚡</span>
-          <span>Thor</span>
-          <span class="theme-check">✓</span>
-        </label>
-
-        <label class="theme-option">
-          <input
-            type="radio"
-            name="appTheme"
-            value="spiderman"
-            [(ngModel)]="selectedTheme"
-            (change)="onThemeChange('spiderman')">
-          <span class="theme-icon">🕷️</span>
-          <span>Spider-Man</span>
-          <span class="theme-check">✓</span>
-        </label>
-
-       
-        <label class="theme-option">
-          <input
-            type="radio"
-            name="appTheme"
-            value="neural"
-            [(ngModel)]="selectedTheme"
-            (change)="onThemeChange('neural')">
-          <span class="theme-icon">🧠</span>
-          <span>Neural</span>
-          <span class="theme-check">✓</span>
-        </label>
-
-        <label class="theme-option">
-          <input
-            type="radio"
-            name="appTheme"
-            value="ironman"
-            [(ngModel)]="selectedTheme"
-            (change)="onThemeChange('ironman')">
-          <span class="theme-icon">🤖</span>
-          <span>Ironman</span>
-          <span class="theme-check">✓</span>
-        </label>
-      </div>
-
-      <button type="button" (click)="logout()">
+      <button type="button" class="logout-option" (click)="logout()">
         <span>↪</span> Logout
       </button>
     </div>
@@ -229,6 +174,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <button
+          *ngIf="isSidebarCollapsed"
           type="button"
           class="sidebar-toggle-btn topbar-toggle"
           (click)="toggleSidebar()"
@@ -237,7 +183,7 @@
           ☰
         </button>
 
-        <div class="topbar-titles">
+        <div class="topbar-titles" *ngIf="isSidebarCollapsed">
           <span class="topbar-title">Mirza's-Ai</span>
           <span class="topbar-subtitle">Your intelligent workspace</span>
         </div>
@@ -303,45 +249,6 @@
             A smarter space to think, create, code and explore.
             What would you like to work on?
           </p>
-
-          <!--
-          <div class="welcome-suggestions">
-            <button
-              type="button"
-              class="suggestion-card"
-              (click)="prompt = 'Explain a complex topic simply'; sendMessage()">
-              <span class="suggestion-icon">✧</span>
-              <span class="suggestion-text">
-                <strong>Explore ideas</strong>
-                <small>Learn something new</small>
-              </span>
-              <span class="suggestion-arrow">↗</span>
-            </button>
-
-            <button
-              type="button"
-              class="suggestion-card"
-              (click)="prompt = 'Help me write something professional'; sendMessage()">
-              <span class="suggestion-icon">✎</span>
-              <span class="suggestion-text">
-                <strong>Create content</strong>
-                <small>Write, plan and refine</small>
-              </span>
-              <span class="suggestion-arrow">↗</span>
-            </button>
-
-            <button
-              type="button"
-              class="suggestion-card"
-              (click)="prompt = 'Help me solve a programming problem'; sendMessage()">
-              <span class="suggestion-icon">⌘</span>
-              <span class="suggestion-text">
-                <strong>Build something</strong>
-                <small>Code and troubleshoot</small>
-              </span>
-              <span class="suggestion-arrow">↗</span>
-            </button>
-          </div>-->
         </div>
       </div>
 
@@ -418,6 +325,126 @@
         AI can make mistakes. Check important information.
       </p>
     </footer>
+
+    <!-- PROFILE DETAILS & THEME MODAL -->
+    <div
+      class="profile-modal-backdrop"
+      *ngIf="showProfilePanel && userObj"
+      (click)="closeProfile()">
+      <div class="profile-modal" (click)="$event.stopPropagation()">
+        <div class="profile-modal-header">
+          <div class="profile-modal-user">
+            <div class="profile-avatar">
+              <img
+                *ngIf="userObj.picture"
+                [src]="userObj.picture"
+                alt="Profile picture">
+              <span *ngIf="!userObj.picture">
+                {{ userObj.name?.charAt(0)?.toUpperCase() }}
+              </span>
+            </div>
+            <div class="profile-copy">
+              <strong>{{ userObj.name }}</strong>
+              <small>{{ userObj.email }}</small>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="sidebar-toggle-btn"
+            (click)="closeProfile()"
+            aria-label="Close profile">
+            ✕
+          </button>
+        </div>
+
+        <div class="profile-details-grid">
+          <div class="detail-item">
+            <small>Name</small>
+            <strong>{{ userObj.name }}</strong>
+          </div>
+          <div class="detail-item">
+            <small>Email</small>
+            <strong>{{ userObj.email }}</strong>
+          </div>
+        </div>
+
+        <div class="theme-section">
+          <div class="theme-heading">
+            <strong>Appearance</strong>
+            <small>Choose your universe</small>
+          </div>
+
+          <label class="theme-option">
+            <input
+              type="radio"
+              name="appTheme"
+              value="thor"
+              [(ngModel)]="selectedTheme"
+              (change)="onThemeChange('thor')">
+            <span class="theme-icon theme-icon--thor" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+                <path
+                  d="M13.5 2L5 13h6l-0.5 9L19 11h-6l0.5-9z"
+                  fill="currentColor"
+                  stroke="currentColor"
+                  stroke-width="1.2"
+                  stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span>Thor</span>
+            <span class="theme-check">✓</span>
+          </label>
+
+          <label class="theme-option">
+            <input
+              type="radio"
+              name="appTheme"
+              value="spiderman"
+              [(ngModel)]="selectedTheme"
+              (change)="onThemeChange('spiderman')">
+            <span class="theme-icon theme-icon--spiderman" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+                <ellipse cx="12" cy="13.5" rx="2.6" ry="3.8" fill="currentColor" />
+                <circle cx="12" cy="8.6" r="1.6" fill="currentColor" />
+                <path
+                  d="M9.8 11.2L5.5 7.5L3.5 9.2M9.6 13.4L4.2 12.8L2.5 14.8M10.1 15.6L5.8 18.8L4.5 21M14.2 11.2L18.5 7.5L20.5 9.2M14.4 13.4L19.8 12.8L21.5 14.8M13.9 15.6L18.2 18.8L19.5 21"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span>Spider-Man</span>
+            <span class="theme-check">✓</span>
+          </label>
+
+          <label class="theme-option">
+            <input
+              type="radio"
+              name="appTheme"
+              value="neural"
+              [(ngModel)]="selectedTheme"
+              (change)="onThemeChange('neural')">
+            <span class="theme-icon" aria-hidden="true">🧠</span>
+            <span>Neural</span>
+            <span class="theme-check">✓</span>
+          </label>
+
+          <label class="theme-option">
+            <input
+              type="radio"
+              name="appTheme"
+              value="ironman"
+              [(ngModel)]="selectedTheme"
+              (change)="onThemeChange('ironman')">
+            <span class="theme-icon" aria-hidden="true">🤖</span>
+            <span>Ironman</span>
+            <span class="theme-check">✓</span>
+          </label>
+        </div>
+      </div>
+    </div>
 
     <!-- AUTH MODAL -->
     <app-auth-modal

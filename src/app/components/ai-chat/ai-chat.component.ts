@@ -279,18 +279,9 @@ onAuthenticated(response: any): void {
   user: any = null;
 showProfileMenu = false;
 
-toggleProfileMenu(): void {
-  this.showProfileMenu = !this.showProfileMenu;
-}
-
-openProfile(): void {
-  this.showProfileMenu = false;
-  // Open your profile modal or profile page
-}
-
 logout(): void {
   this.showProfileMenu = false;
-
+  this.showProfilePanel = false;
   // Clear your authentication token
   sessionStorage.removeItem('access_token');
   sessionStorage.removeItem('user_data');
@@ -458,4 +449,20 @@ onPromptKeydown(event: KeyboardEvent): void {
         return '/assets/Neural.mp4';
     }
   }
+
+showProfilePanel = false;
+
+toggleProfileMenu(): void {
+  this.showProfileMenu = !this.showProfileMenu;
+}
+
+openProfile(): void {
+  this.showProfileMenu = false;
+  this.showProfilePanel = true;
+}
+
+closeProfile(): void {
+  this.showProfilePanel = false;
+}
+
 }
