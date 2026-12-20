@@ -56,10 +56,6 @@ export class AiChatComponent {
 
   constructor(private readonly aiService: AiChatService) {
     const userData = sessionStorage.getItem('user_data');
-    this.userObj={
-      name:'Sadik Baig',
-      email:'sadikbaig138@gmail.com',
-    };
     if (userData) {
       console.log(userData);
       this.userObj = JSON.parse(userData);
