@@ -1,7 +1,7 @@
 <app-ai-loader
-    *ngIf="isInitializing"
-    message="INITIALIZING Mirza's-Ai..."
-    [showBrand]="true">
+  *ngIf="isInitializing"
+  message="INITIALIZING Mirza's-Ai..."
+  [showBrand]="true">
 </app-ai-loader>
 
 <app-notification
@@ -13,23 +13,74 @@
   (closed)="closeNotification()">
 </app-notification>
 
-<div class="app-container" *ngIf="!isInitializing">
+<div
+  class="app-container"
+  [ngClass]="'theme-' + selectedTheme"
+  [class.sidebar-collapsed]="isSidebarCollapsed">
 
-    <app-ai-background class="global-ai-background"></app-ai-background>
+  <!-- BACKGROUND LAYERS -->
+  <div class="background-container" aria-hidden="true"></div>
+
+  <video
+    #bgVideo
+    class="background-video"
+    autoplay
+    muted
+    loop
+    playsinline
+    preload="auto"
+    [src]="backgroundVideoSrc"
+    (canplay)="playBackgroundVideo()">
+  </video>
+
+  <div class="background-overlay" aria-hidden="true"></div>
+
+  <!-- THREE.JS BACKGROUND -->
+  <app-ai-backgroundForNeural *ngIf="selectedTheme=='neural'"
+    class="global-ai-background"
+    aria-hidden="true">
+  </app-ai-backgroundForNeural>
+
+  <app-thor-background
+  *ngIf="selectedTheme === 'thor'"
+  imageUrl="/assets/ThorSimple.jpg">
+</app-thor-background>
+
+<app-spiderman-background
+  *ngIf="selectedTheme === 'spiderman'"
+  imageUrl="/assets/spider-man-image.jpg">
+</app-spiderman-background>
+
+
+  <!-- MOBILE BACKDROP -->
+  <div
+    class="sidebar-backdrop"
+    *ngIf="!isSidebarCollapsed"
+    (click)="toggleSidebar()">
+  </div>
 
   <!-- SIDEBAR -->
-  <aside class="sidebar">
+  <aside class="sidebar" aria-label="Chat history sidebar">
+    <div class="sidebar-top">
+      <div class="brand">
+        <div class="brand-code" aria-hidden="true">&lt;/&gt;</div>
+        <div class="brand-copy">
+          <h2>&lt;Mirza's-Ai&gt;</h2>
+          <span class="brand-tagline">AI WORKSPACE</span>
+        </div>
+      </div>
 
-<div class="brand">
-  <div class="brand-symbol">&lt;/&gt;</div>
+      <button
+        type="button"
+        class="sidebar-toggle-btn"
+        (click)="toggleSidebar()"
+        [attr.aria-label]="isSidebarCollapsed ? 'Open sidebar' : 'Close sidebar'"
+        [title]="isSidebarCollapsed ? 'Open sidebar' : 'Close sidebar'">
+        {{ isSidebarCollapsed ? '☰' : '✕' }}
+      </button>
+    </div>
 
-  <div class="brand-details">
-    <div class="brand-name">&lt;Mirza's-Ai&gt;</div>
-    <div class="brand-tagline">INTELLIGENT CODING ASSISTANT</div>
-  </div>
-</div>
-
-    <button class="new-chat-btn" (click)="newChat()">
+    <button type="button" class="new-chat-btn" (click)="newChat()">
       <span class="plus">＋</span>
       <span>New chat</span>
     </button>
@@ -46,14 +97,13 @@
       <h4>YOUR CHATS</h4>
 
       <button
+        type="button"
         class="history-item"
         *ngFor="let chat of filteredHistory"
         [class.active]="activeChatId === chat.id"
         (click)="openChat(chat)">
-
         <span class="chat-icon">▤</span>
         <span class="history-title">{{ chat.title }}</span>
-
         <span
           class="delete-btn"
           role="button"
@@ -62,7 +112,6 @@
           (click)="deleteChat(chat.id, $event)">
           ×
         </span>
-
       </button>
 
       <p class="empty-history" *ngIf="filteredHistory.length === 0">
@@ -74,13 +123,11 @@
 
     <!-- USER PROFILE -->
     <div class="sidebar-footer" *ngIf="userObj">
-
       <div class="profile-avatar">
         <img
           *ngIf="userObj.picture"
           [src]="userObj.picture"
           alt="Profile picture">
-
         <span *ngIf="!userObj.picture">
           {{ userObj.name?.charAt(0)?.toUpperCase() }}
         </span>
@@ -92,6 +139,7 @@
       </div>
 
       <button
+        type="button"
         class="profile-menu-btn"
         (click)="toggleProfileMenu()"
         aria-label="User profile menu">
@@ -102,39 +150,106 @@
     <!-- PROFILE MENU -->
     <div
       class="profile-dropdown"
-      *ngIf="showProfileMenu && userObj">
-
+      *ngIf="showProfileMenu && userObj && !isSidebarCollapsed">
       <div class="dropdown-user-info">
         <strong>{{ userObj.name }}</strong>
         <small>{{ userObj.email }}</small>
       </div>
 
-      <button (click)="openProfile()">
+      <button type="button" (click)="openProfile()">
         <span>👤</span> My Profile
       </button>
 
-      <button (click)="logout()">
+      <!-- THEME SELECTOR -->
+      <div class="theme-section">
+        <div class="theme-heading">
+          <strong>Appearance</strong>
+          <small>Choose your universe</small>
+        </div>
+
+        <label class="theme-option">
+          <input
+            type="radio"
+            name="appTheme"
+            value="thor"
+            [(ngModel)]="selectedTheme"
+            (change)="onThemeChange('thor')">
+          <span class="theme-icon">⚡</span>
+          <span>Thor</span>
+          <span class="theme-check">✓</span>
+        </label>
+
+        <label class="theme-option">
+          <input
+            type="radio"
+            name="appTheme"
+            value="spiderman"
+            [(ngModel)]="selectedTheme"
+            (change)="onThemeChange('spiderman')">
+          <span class="theme-icon">🕷️</span>
+          <span>Spider-Man</span>
+          <span class="theme-check">✓</span>
+        </label>
+
+       
+        <label class="theme-option">
+          <input
+            type="radio"
+            name="appTheme"
+            value="neural"
+            [(ngModel)]="selectedTheme"
+            (change)="onThemeChange('neural')">
+          <span class="theme-icon">🧠</span>
+          <span>Neural</span>
+          <span class="theme-check">✓</span>
+        </label>
+
+        <label class="theme-option">
+          <input
+            type="radio"
+            name="appTheme"
+            value="ironman"
+            [(ngModel)]="selectedTheme"
+            (change)="onThemeChange('ironman')">
+          <span class="theme-icon">🤖</span>
+          <span>Ironman</span>
+          <span class="theme-check">✓</span>
+        </label>
+      </div>
+
+      <button type="button" (click)="logout()">
         <span>↪</span> Logout
       </button>
     </div>
-
   </aside>
 
   <!-- MAIN CONTENT -->
   <main class="main-content">
-
     <!-- TOPBAR -->
     <header class="topbar">
-
-      
       <div class="topbar-left">
-       <!-- <span class="topbar-title">Mirza's-Ai</span>
-        <span class="topbar-subtitle">
-          Your intelligent workspace
-        </span>-->
+        <button
+          type="button"
+          class="sidebar-toggle-btn topbar-toggle"
+          (click)="toggleSidebar()"
+          [attr.aria-label]="isSidebarCollapsed ? 'Open sidebar' : 'Close sidebar'"
+          title="Toggle sidebar">
+          ☰
+        </button>
+
+        <div class="topbar-titles">
+          <span class="topbar-title">Mirza's-Ai</span>
+          <span class="topbar-subtitle">Your intelligent workspace</span>
+        </div>
       </div>
 
       <div class="topbar-right">
+        <button
+          type="button"
+          class="video-btn"
+          (click)="toggleVideoPlayback()">
+          {{ isVideoPaused ? '▶ Video' : '❚❚ Video' }}
+        </button>
 
         <span class="model-label">
           <span class="model-dot"></span>
@@ -143,6 +258,7 @@
 
         <button
           *ngIf="!userObj"
+          type="button"
           class="auth-header-btn login-header-btn"
           (click)="openAuthModal('login')">
           Login
@@ -150,6 +266,7 @@
 
         <button
           *ngIf="!userObj"
+          type="button"
           class="auth-header-btn register-header-btn"
           (click)="openAuthModal('register')">
           Register
@@ -159,139 +276,108 @@
           <span class="model-dot"></span>
           Logged in
         </div>
-
       </div>
     </header>
 
     <!-- CHAT AREA -->
     <section class="chat-area" #messageContainer>
-
-      <!-- PROFESSIONAL WELCOME SCREEN -->
+      <!-- WELCOME SCREEN -->
       <div class="welcome-screen" *ngIf="messages.length === 0">
+        <div class="welcome-content">
+          <div class="welcome-eyebrow">
+            <span class="welcome-indicator"></span>
+            SYSTEM ONLINE
+          </div>
 
-  <div class="welcome-content">
+          <h1 *ngIf="!userObj">
+            Intelligence,
+            <span>at your fingertips.</span>
+          </h1>
 
-    <div class="welcome-eyebrow">
-      <span class="welcome-indicator"></span>
-      SYSTEM ONLINE
-    </div>
+          <h1 *ngIf="userObj">
+            Hi, {{ userObj.name }}
+            <span>How can I help you?</span>
+          </h1>
 
-    <div  *ngIf="!userObj">
-      <h1>
-        Intelligence,
-        <span>at your fingertips.</span>
-      </h1>
-    </div>
+          <p class="welcome-description">
+            A smarter space to think, create, code and explore.
+            What would you like to work on?
+          </p>
 
-    <div  *ngIf="userObj">
-      <h1>
-          Hi, {{userObj.name}}
-        <span>How can i help you!!</span>
-      </h1>
-    </div>
+          <!--
+          <div class="welcome-suggestions">
+            <button
+              type="button"
+              class="suggestion-card"
+              (click)="prompt = 'Explain a complex topic simply'; sendMessage()">
+              <span class="suggestion-icon">✧</span>
+              <span class="suggestion-text">
+                <strong>Explore ideas</strong>
+                <small>Learn something new</small>
+              </span>
+              <span class="suggestion-arrow">↗</span>
+            </button>
 
-    <p class="welcome-description">
-      A smarter space to think, create, code and explore.
-      What would you like to work on?
-    </p>
+            <button
+              type="button"
+              class="suggestion-card"
+              (click)="prompt = 'Help me write something professional'; sendMessage()">
+              <span class="suggestion-icon">✎</span>
+              <span class="suggestion-text">
+                <strong>Create content</strong>
+                <small>Write, plan and refine</small>
+              </span>
+              <span class="suggestion-arrow">↗</span>
+            </button>
 
-    <div class="welcome-suggestions">
-
-      <button
-        class="suggestion-card"
-        (click)="prompt = 'Explain a complex topic simply'; sendMessage()">
-
-        <span class="suggestion-icon">✧</span>
-
-        <span class="suggestion-text">
-          <strong>Explore ideas</strong>
-          <small>Learn something new</small>
-        </span>
-
-        <span class="suggestion-arrow">↗</span>
-      </button>
-
-      <button
-        class="suggestion-card"
-        (click)="prompt = 'Help me write something professional'; sendMessage()">
-
-        <span class="suggestion-icon">✎</span>
-
-        <span class="suggestion-text">
-          <strong>Create content</strong>
-          <small>Write, plan and refine</small>
-        </span>
-
-        <span class="suggestion-arrow">↗</span>
-      </button>
-
-      <button
-        class="suggestion-card"
-        (click)="prompt = 'Help me solve a programming problem'; sendMessage()">
-
-        <span class="suggestion-icon">⌘</span>
-
-        <span class="suggestion-text">
-          <strong>Build something</strong>
-          <small>Code and troubleshoot</small>
-        </span>
-
-        <span class="suggestion-arrow">↗</span>
-      </button>
-
-    </div>
-
-  </div>
-</div>
+            <button
+              type="button"
+              class="suggestion-card"
+              (click)="prompt = 'Help me solve a programming problem'; sendMessage()">
+              <span class="suggestion-icon">⌘</span>
+              <span class="suggestion-text">
+                <strong>Build something</strong>
+                <small>Code and troubleshoot</small>
+              </span>
+              <span class="suggestion-arrow">↗</span>
+            </button>
+          </div>-->
+        </div>
+      </div>
 
       <!-- CHAT MESSAGES -->
       <div class="messages" *ngIf="messages.length > 0">
-
         <article
           *ngFor="let message of messages"
           class="message-row"
           [class.user-row]="message.role === 'user'">
+          <div class="brand-symbol-small" *ngIf="message.role === 'assistant'">&lt;/&gt;</div>
 
-          <div class="brand-symbol-small" *ngIf="message.role === 'assistant'">&lt;/&gt;</div>  
-          
           <div class="message-content">
-
             <div class="message-heading">
-              <strong>
-                {{ message.role === 'user' ? 'You' : 'Mirza-Ai' }}
-              </strong>
-
-              <time>
-                {{ message.timestamp | date:'shortTime' }}
-              </time>
+              <strong>{{ message.role === 'user' ? 'You' : 'Mirza-Ai' }}</strong>
+              <time>{{ message.timestamp | date:'shortTime' }}</time>
             </div>
 
-            <div class="message-bubble"
-                            [innerHTML]="message.content">
-            </div>
+            <div class="message-bubble" [innerHTML]="message.content"></div>
 
             <button
+              type="button"
               class="copy-btn"
               *ngIf="message.role === 'assistant'"
               (click)="copyMessage(message.content)">
               ▢ Copy
             </button>
-
           </div>
 
-          <div
-            class="avatar user-avatar"
-            *ngIf="message.role === 'user'">
+          <div class="avatar user-avatar" *ngIf="message.role === 'user'">
             Y
           </div>
-
         </article>
 
-
-        <!-- THINKING INDICATOR-->
+        <!-- THINKING INDICATOR -->
         <div class="loading" *ngIf="loading">
-
-          <div class="brand-symbol-small">&lt;/&gt;</div>          
+          <div class="brand-symbol-small">&lt;/&gt;</div>
           <div class="loading-card">
             <span></span>
             <span></span>
@@ -304,37 +390,33 @@
 
     <!-- INPUT -->
     <footer class="input-section">
-
       <div class="prompt-box">
-
         <textarea
           [(ngModel)]="prompt"
           placeholder="Message Mirza's Ai..."
           rows="2"
-          (keydown.enter)="sendMessage(); $event.preventDefault()">
+          (keydown)="onPromptKeydown($event)">
         </textarea>
 
         <div class="prompt-actions">
-
           <span class="input-hint">
             Enter to send · Shift + Enter for a new line
           </span>
 
           <button
+            type="button"
             class="send-btn"
             [disabled]="loading || !prompt.trim()"
             (click)="sendMessage()"
             aria-label="Send message">
             ↑
           </button>
-
         </div>
       </div>
 
       <p class="disclaimer">
         AI can make mistakes. Check important information.
       </p>
-
     </footer>
 
     <!-- AUTH MODAL -->
@@ -344,6 +426,5 @@
       (close)="closeAuthModal()"
       (authenticated)="onAuthenticated($event)">
     </app-auth-modal>
-
   </main>
 </div>

@@ -4,12 +4,14 @@ import { FormsModule } from '@angular/forms';
 import { AiChatService } from '../../services/ai-chat.service';
 import { ChatHistory, ChatMessage } from '../../models/chat.model';
 import { AuthModalComponent } from '../auth-modal/auth-modal.component';
-import { AiBackgroundComponent } from '../background-ai/ai-background.component';
 import { marked } from 'marked';
 import { MirzasLogoComponent } from '../mirzas-logo/mirzas-logo.component';
 import { any } from 'three/tsl';
 import { MirzasAiLoaderComponent } from '../mirzas-loader/mirzas-ai-loader.component';
 import { NotificationComponent, NotificationType } from './notification/notification.component';
+import { AiBackgroundComponent } from '../background-ai/ai-background.component';
+import { ThorBackgroundComponent } from '../background-ai/thor-background.component';
+import { SpidermanBackgroundComponent } from '../background-ai/spiderman-background.component';
 
 @Component({
   selector: 'app-ai-chat',
@@ -18,6 +20,8 @@ import { NotificationComponent, NotificationType } from './notification/notifica
     CommonModule,
     FormsModule,
     AuthModalComponent,
+    ThorBackgroundComponent,
+    SpidermanBackgroundComponent,
     AiBackgroundComponent,
     MirzasAiLoaderComponent,
     NotificationComponent
@@ -38,6 +42,10 @@ export class AiChatComponent {
   chatHistory: ChatHistory[] = [];
   userObj: any;
   isInitializing = true;
+  isSidebarCollapsed = window.innerWidth <= 820;
+  selectedTheme: any='neural';
+  isVideoPaused = false;
+  bgVideoRef: any;
 
   ngOnInit(): void {
     // Simulate initialization delay
@@ -48,6 +56,10 @@ export class AiChatComponent {
 
   constructor(private readonly aiService: AiChatService) {
     const userData = sessionStorage.getItem('user_data');
+    this.userObj={
+      name:'Sadik Baig',
+      email:'sadikbaig138@gmail.com',
+    };
     if (userData) {
       console.log(userData);
       this.userObj = JSON.parse(userData);
@@ -391,4 +403,63 @@ private convertMarkdown(content: any): string {
     async: false
   }) as string;
 }
+
+onPromptKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      if (!this.loading && this.prompt?.trim()) {
+        this.sendMessage();
+      }
+    }
+  }
+
+  toggleVideoPlayback(): void {
+    const video = this.bgVideoRef?.nativeElement;
+    if (!video) return;
+
+    if (video.paused) {
+      this.isVideoPaused = false;
+      video.muted = true;
+      video.play().catch(() => {});
+    } else {
+      this.isVideoPaused = true;
+      video.pause();
+    }
+  }
+
+  playBackgroundVideo(): void {
+    const video = this.bgVideoRef?.nativeElement;
+    if (!video || this.isVideoPaused) return;
+    video.muted = true;
+    video.play().catch(() => {
+      // Autoplay blocked until next user interaction
+    });
+  }
+
+  toggleSidebar(): void {
+    this.isSidebarCollapsed = !this.isSidebarCollapsed;
+  }
+
+  onThemeChange(theme:any): void {
+    this.selectedTheme = theme;
+    //this.changeTheme(theme);
+
+    queueMicrotask(() => {
+      const video = this.bgVideoRef?.nativeElement;
+      if (!video) return;
+      video.load();
+      this.playBackgroundVideo();
+    });
+  }
+
+  get backgroundVideoSrc(): string {
+    switch (this.selectedTheme) {
+      case 'ironman':
+        return '/assets/ironman.mp4';
+      case 'vision':
+        return 'assets/vision.mp4';
+      default:
+        return '/assets/Neural.mp4';
+    }
+  }
 }

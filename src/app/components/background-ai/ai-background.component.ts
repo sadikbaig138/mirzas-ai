@@ -10,7 +10,7 @@ import {
 import * as THREE from 'three';
 
 @Component({
-  selector: 'app-ai-background',
+  selector: 'app-ai-backgroundForNeural',
   standalone: true,
   template: `<div #canvasHost class="background-canvas"></div>`,
   styles: [`
