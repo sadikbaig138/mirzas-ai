@@ -1015,3 +1015,28 @@
   color: var(--text);
   overflow-wrap: anywhere;
 }
+
+/* Mirza's-AI — Dark theme hyperlinks */
+
+a {
+  color: #67E8F9 !important;
+  text-decoration: underline;
+  text-decoration-color: rgba(103, 232, 249, 0.45);
+  text-underline-offset: 3px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+a:hover {
+  color: #A5F3FC !important;
+  text-decoration-color: #A5F3FC;
+}
+
+a:visited {
+  color: #C4B5FD;
+}
+
+a:focus-visible {
+  outline: 2px solid #67E8F9;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
